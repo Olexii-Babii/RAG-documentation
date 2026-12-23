@@ -3,6 +3,7 @@ from dataclasses import dataclass
 
 from sqlalchemy import select, text
 from sqlalchemy.ext.asyncio import AsyncSession
+from sqlalchemy.orm import selectinload
 
 from models.chunk import Chunk
 from models.document import Document
@@ -56,7 +57,8 @@ class ChunkRepository:
         await self.session.execute(text(f"SET LOCAL hnsw.ef_search = {int(ef_search)}"))
 
         distance = Chunk.embedding.cosine_distance(embedding)
-        stmt = select(Chunk, distance.label("distance"))
+
+        stmt = select(Chunk, distance.label("distance")).options(selectinload(Chunk.document))
 
         if source_ids:
             await self.session.execute(text("SET LOCAL hnsw.iterative_scan = relaxed_order"))

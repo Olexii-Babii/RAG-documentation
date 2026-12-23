@@ -8,8 +8,8 @@ from anyio import to_thread
 
 from core.config import settings
 from core.db_async import async_engine
-from core.exceptions import source_not_found_handler
-from core.llm import LLMClient
+from core.exceptions import source_not_found_handler, llm_unavailable_handler
+from core.llm import LLMClient, LLMUnavailableError
 from routers.ingestion import router as ingestion_router
 from sentence_transformers import SentenceTransformer
 from services.ingestion import SourceNotFoundError
@@ -35,6 +35,7 @@ async def lifespan(app: FastAPI):
 
 app = FastAPI(lifespan=lifespan)
 app.add_exception_handler(SourceNotFoundError, source_not_found_handler)
+app.add_exception_handler(LLMUnavailableError, llm_unavailable_handler)
 app.include_router(ingestion_router)
 
 

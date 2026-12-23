@@ -9,6 +9,7 @@ from services.chunking import ChunkingService, HFTokenCounter
 from services.fetcher import DocumentFetcher
 from services.ingestion import IngestionService
 from services.parsing import DocumentParser
+from services.retrieval import RetrievalService
 from services.sources import SourceService
 
 
@@ -56,3 +57,11 @@ def get_ingestion_service(
 
 def get_llm_client(request: Request) -> LLMClient:
     return request.app.state.llm_client
+
+
+def get_retrieval_service(
+        session: AsyncSession = Depends(get_db),
+        embedder: EmbeddingService = Depends(get_embedding_service),
+        llm: LLMClient = Depends(get_llm_client),
+) -> RetrievalService:
+    return RetrievalService(session, embedder, llm)
