@@ -11,6 +11,7 @@ from core.db_async import async_engine
 from core.exceptions import source_not_found_handler, llm_unavailable_handler
 from core.llm import LLMClient, LLMUnavailableError
 from routers.ingestion import router as ingestion_router
+from routers.query import router as query_router
 from sentence_transformers import SentenceTransformer
 from services.ingestion import SourceNotFoundError
 
@@ -37,6 +38,7 @@ app = FastAPI(lifespan=lifespan)
 app.add_exception_handler(SourceNotFoundError, source_not_found_handler)
 app.add_exception_handler(LLMUnavailableError, llm_unavailable_handler)
 app.include_router(ingestion_router)
+app.include_router(query_router)
 
 
 @app.get("/")
